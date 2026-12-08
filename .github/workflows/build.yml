@@ -23,7 +23,7 @@ env:
   CLANG_VER: clang-r596125
   CLANG_TAG: android-17.0.0_r1
   # Manager release whose UAPI matches drivers/kernelsu; bump with the driver.
-  KSUN_MANAGER: v3.4.0
+  KSUN_MANAGER: v3.4.2
 
 jobs:
   build:
