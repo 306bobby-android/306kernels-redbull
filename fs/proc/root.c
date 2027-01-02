@@ -42,12 +42,17 @@ static int proc_set_super(struct super_block *sb, void *data)
 }
 
 enum {
-	Opt_gid, Opt_hidepid, Opt_err,
+	Opt_gid, Opt_hidepid, Opt_per_instance, Opt_err,
 };
 
 static const match_table_t tokens = {
 	{Opt_hidepid, "hidepid=%u"},
 	{Opt_gid, "gid=%u"},
+	{Opt_per_instance, "hidepid=off"},
+	{Opt_per_instance, "hidepid=noaccess"},
+	{Opt_per_instance, "hidepid=invisible"},
+	{Opt_per_instance, "hidepid=ptraceable"},
+	{Opt_per_instance, "subset=pid"},
 	{Opt_err, NULL},
 };
 
@@ -82,6 +87,15 @@ static int proc_parse_options(char *options, struct pid_namespace *pid)
 				return 0;
 			}
 			pid->hide_pid = option;
+			break;
+		case Opt_per_instance:
+			/*
+			 * 5.8 syntax, which asks for a setting private to this
+			 * mount. Here it would change the whole pid namespace,
+			 * so ignore it; systemd 262 can't start units if it's
+			 * refused.
+			 */
+			pr_info_once("proc: ignoring per-mount option \"%s\"\n", p);
 			break;
 		default:
 			pr_err("proc: unrecognized mount option \"%s\" "
